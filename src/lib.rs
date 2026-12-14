@@ -268,7 +268,7 @@ impl EguiSoftwareRender {
             self.cached_primitives.clear();
         }
 
-        for (_hash, prim) in self.cached_primitives.iter_mut() {
+        for prim in self.cached_primitives.values_mut() {
             prim.seen_this_frame = false;
         }
 

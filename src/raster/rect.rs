@@ -98,8 +98,7 @@ fn draw_rect_impl<const vert_col_vary: bool, const vert_uvs_vary: bool, const al
         if use_nearest_sampling && no_texture_wrap_or_overflow {
             // Can just directly blend the texture over the dst buffer, no need to sample with uv
             let min_uv = [ts_min.x as i32, ts_min.y as i32];
-            let mut tex_row = min_uv[1];
-            for y in min_y..max_y {
+            for (tex_row, y) in (min_uv[1]..).zip(min_y..max_y) {
                 let tex_row_start = tex_row as usize * texture.width;
                 let tex_start = tex_row_start + min_uv[0] as usize;
                 let tex_end = tex_start + max_x - min_x;
@@ -108,7 +107,6 @@ fn draw_rect_impl<const vert_col_vary: bool, const vert_uvs_vary: bool, const al
                 let src = &texture.data[tex_start..tex_end];
 
                 simd_impl.egui_blend_u8_slice_tinted(src, draw.const_vert_color_u8x4, dst);
-                tex_row += 1;
             }
         } else {
             // There's overflow or can't use nearest. So we need to do full sample.
